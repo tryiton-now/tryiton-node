@@ -143,6 +143,7 @@ export class TryItOn {
       max_seconds: params.maxSeconds,
       end_user_id: params.endUserId,
       allowed_origin: params.allowedOrigin,
+      providers: params.providers,
     };
     return this.request<LiveSessionStart>("POST", "/live/sessions", body);
   }

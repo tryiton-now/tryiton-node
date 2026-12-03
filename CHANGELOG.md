@@ -5,6 +5,14 @@ All notable changes to `tryiton` are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `startLiveSession({ providers })`: what the browser client can play, `"decart"` included. Live sessions now have the Vidu
+  backup by default: when Decart fails to connect, `tryiton-live` 0.4+ switches the same session to Vidu. Send
+  `["decart", "vidu"]` to also start sessions on Vidu while Decart is down, or `["decart"]` for Decart only. New `LiveProvider` type.
+- `LiveConnection` gains `vidu` (the RTC channel, Vidu only) and `backup` (`"vidu"` when the session can switch).
+  `token` is `null` on Vidu.
+
 ## [2.2.0] - 2026-11-27
 
 ### Added

@@ -189,10 +189,19 @@ export interface LiveGarmentInput {
 
 /** Session-scoped media connection the browser streams with. */
 export interface LiveConnection {
+  /** "decart", or "vidu" (the backup; only when you sent providers with "vidu"). */
   provider: string;
   model: string;
-  token: string;
+  /** Decart's short-lived media token; null on Vidu. */
+  token: string | null;
+  /** Vidu only: the RTC channel the browser joins. */
+  vidu?: { rtc: { token: string; userId: string }; renderUid: string };
+  /** "vidu" when this Decart session may switch to the Vidu backup if Decart fails to connect; else null. */
+  backup?: "vidu" | null;
 }
+
+/** Live media providers a browser client can play. */
+export type LiveProvider = "decart" | "vidu";
 
 export interface StartLiveSessionParams {
   /** A prepared garment to start with. */
@@ -203,6 +212,12 @@ export interface StartLiveSessionParams {
   endUserId?: string;
   /** Lock the media token to your site, e.g. "https://shop.example.com". */
   allowedOrigin?: string;
+  /**
+   * What the browser client can play, "decart" included. Left out, the session starts on Decart with the Vidu
+   * backup during connect. `["decart", "vidu"]` (tryiton-live 0.4+) may also start on Vidu while Decart is down.
+   * `["decart"]`: Decart only, no backup.
+   */
+  providers?: LiveProvider[];
 }
 
 export interface LiveSession {

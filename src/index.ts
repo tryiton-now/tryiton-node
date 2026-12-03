@@ -23,6 +23,7 @@ export type {
   JobStatus,
   LiveConfig,
   LiveConnection,
+  LiveProvider,
   LiveGarment,
   LiveGarmentInput,
   LiveSession,
