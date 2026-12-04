@@ -69,6 +69,20 @@ export function apiError(status: number, data: any): TryItOnError {
   });
 }
 
+/**
+ * `?a=1&b=2` from the set params, keys sorted (the order every TryItOn SDK sends), or "" when none is set.
+ * `undefined` and `null` values are left out.
+ */
+export function queryString(params: Record<string, string | number | undefined | null>): string {
+  const query = new URLSearchParams();
+  for (const key of Object.keys(params).sort()) {
+    const value = params[key];
+    if (value !== undefined && value !== null) query.append(key, String(value));
+  }
+  const encoded = query.toString();
+  return encoded ? `?${encoded}` : "";
+}
+
 /** Drop top-level `undefined` values so unset options are left out of the JSON body. */
 export function stripUndefined(obj: unknown): unknown {
   if (obj === null || typeof obj !== "object") return obj;

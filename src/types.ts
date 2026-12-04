@@ -220,17 +220,65 @@ export interface StartLiveSessionParams {
   providers?: LiveProvider[];
 }
 
+export type LiveSessionStatus = "active" | "ended";
+
+/**
+ * Why a live session ended. `user`: the end user or your server (stop). `idle`, `hidden`, `unload`, `error`: reported
+ * by the device. `out_of_credits`, `time_limit`, `stale` (heartbeats stopped), `superseded` (the same endUserId
+ * started again), `budget` (at capacity, free credits only).
+ */
+export type LiveEndReason =
+  | "user"
+  | "idle"
+  | "hidden"
+  | "error"
+  | "unload"
+  | "out_of_credits"
+  | "time_limit"
+  | "stale"
+  | "superseded"
+  | "budget";
+
 export interface LiveSession {
   id: string;
-  status: "active" | "ended";
-  /** e.g. "user", "time_limit", "out_of_credits", "superseded", "error". */
+  status: LiveSessionStatus;
+  /** A `LiveEndReason` once ended; typed as string so reasons added later still fit. */
   endReason: string | null;
   /** Streamed seconds once ended; billed seconds while running. */
   seconds: number;
+  /** Credits charged. A refund doesn't change it (see `refunded` and `creditsRefunded`). */
   creditsCharged: number;
   endUserId: string | null;
+  /** The id of the API key that started the session. */
+  apiKeyId: string | null;
+  /** True when the credit held at start was given back for a failed connect, or support refunded the session. */
+  refunded: boolean;
+  /** Credits support refunded by hand; 0 otherwise. */
+  creditsRefunded: number;
   createdAt: string;
   endedAt: string | null;
+}
+
+export interface ListLiveSessionsParams {
+  /** Sessions per page, 1–100. The API defaults to 20. */
+  limit?: number;
+  /** The `nextCursor` of the previous page. */
+  cursor?: string;
+  /** Only active or only ended sessions. */
+  status?: LiveSessionStatus;
+  /** Only sessions that ended for this reason. */
+  endReason?: LiveEndReason;
+  /** Only sessions started with this API key (its id, as in `LiveSession.apiKeyId`). */
+  apiKeyId?: string;
+  /** `true`: only refunded sessions. `false` or left out: no filter. */
+  refunded?: boolean;
+}
+
+/** One page of listLiveSessions, newest first. */
+export interface LiveSessionPage {
+  sessions: LiveSession[];
+  /** Pass as `cursor` for the next (older) page; null on the last page. */
+  nextCursor: string | null;
 }
 
 /** Response of startLiveSession. Send it to the browser as-is and pass it to `connectLiveTryOn`. */
