@@ -1,14 +1,27 @@
 {
   "name": "tryiton",
-  "version": "2.5.1",
-  "description": "Official JavaScript/TypeScript SDK for the TryItOn virtual try-on API.",
+  "version": "2.5.2",
+  "description": "Official Node.js and TypeScript SDK for the TryItOn AI virtual try-on API: clothing, accessories, hairstyles, tattoos and live webcam try-on.",
   "keywords": [
     "tryiton",
     "virtual-try-on",
+    "try-on",
     "tryon",
+    "virtual-fitting-room",
+    "ai-try-on",
+    "clothing-try-on",
+    "hairstyle-try-on",
+    "tattoo-try-on",
+    "live-try-on",
+    "webcam",
     "fashion",
+    "ecommerce",
     "ai",
-    "sdk"
+    "api",
+    "sdk",
+    "typescript",
+    "javascript",
+    "nodejs"
   ],
   "homepage": "https://docs.tryiton.now",
   "repository": {
