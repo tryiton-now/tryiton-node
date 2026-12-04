@@ -5,6 +5,12 @@ All notable changes to `tryiton` are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.5.1] - 2026-12-04
+
+### Changed
+
+- README: a try-on hero image (shopper photo + product image to result) and the live try-on loop. No code changes.
+
 ## [2.5.0] - 2026-12-04
 
 ### Added
@@ -109,7 +115,9 @@ All notable changes to `tryiton` are documented here. The format follows
 
 First release: clothes, hairstyle and tattoo try-on, `getStatus`, `waitForResult`, `getCredits` and `TryItOnError`.
 
-[Unreleased]: https://github.com/tryiton-now/tryiton-node/compare/v2.4.0...HEAD
+[Unreleased]: https://github.com/tryiton-now/tryiton-node/compare/v2.5.1...HEAD
+[2.5.1]: https://github.com/tryiton-now/tryiton-node/compare/v2.5.0...v2.5.1
+[2.5.0]: https://github.com/tryiton-now/tryiton-node/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/tryiton-now/tryiton-node/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/tryiton-now/tryiton-node/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/tryiton-now/tryiton-node/compare/v2.1.0...v2.2.0

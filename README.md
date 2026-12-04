@@ -2,6 +2,8 @@
 
 Official Node.js and TypeScript client for the [TryItOn](https://tryiton.now) virtual try-on API. Add photoreal AI virtual try-on for clothing, accessories, hairstyles, and tattoos to your JavaScript or TypeScript application with a few lines of code.
 
+[![Virtual try-on API: a shopper photo plus a product image returns a photo of the shopper wearing the product](https://raw.githubusercontent.com/tryiton-now/tryiton-node/main/.github/assets/try-on-hero.webp)](https://tryiton.now)
+
 - Virtual clothing try-on and accessory try-on (eyewear, footwear, headwear, jewelry)
 - Hairstyle and tattoo try-on
 - Fully typed, zero runtime dependencies (uses the native `fetch` API)
@@ -71,6 +73,8 @@ const credits = await client.getCredits();        // { on_demand, subscription, 
 ```
 
 ## Live try-on (real-time webcam)
+
+[![Live virtual try-on: outfits swap on a moving shopper in real time](https://raw.githubusercontent.com/tryiton-now/tryiton-live/main/.github/assets/live-try-on.webp)](https://tryiton.now/virtual-fitting-room)
 
 Your server prepares garments and starts sessions with the API key. The shopper's browser streams with the
 [`tryiton-live`](https://www.npmjs.com/package/tryiton-live) package, using only the session-scoped response.
