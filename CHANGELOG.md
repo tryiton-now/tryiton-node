@@ -5,6 +5,15 @@ All notable changes to `tryiton` are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-04
+
+### Added
+
+- `verifyWebhook(payload, headers, secret, { toleranceSeconds?, now? })`: checks that a webhook request came from TryItOn and returns the event
+  (`tryon.completed`, `tryon.failed`, `webhook.test`). Verifies the Standard Webhooks signature with your
+  `whsec_` secret, accepts either secret during a rotation and rejects timestamps more than 5 minutes off.
+  Raises `TryItOnError` with `errorName` `"WebhookVerificationFailed"` otherwise. `WebhookEvent` and `TryOnWebhookData` types, `WEBHOOK_VERIFICATION_FAILED` constant.
+
 ## [2.4.0] - 2026-12-04
 
 ### Added
@@ -20,11 +29,12 @@ All notable changes to `tryiton` are documented here. The format follows
 
 ### Added
 
-- `startLiveSession({ providers })`: what the browser client can play, `"decart"` included. Live sessions now have the Vidu
-  backup by default: when Decart fails to connect, `tryiton-live` 0.4+ switches the same session to Vidu. Send
-  `["decart", "vidu"]` to also start sessions on Vidu while Decart is down, or `["decart"]` for Decart only. New `LiveProvider` type.
-- `LiveConnection` gains `vidu` (the RTC channel, Vidu only) and `backup` (`"vidu"` when the session can switch).
-  `token` is `null` on Vidu.
+- `startLiveSession({ providers })`: what the browser client can play, `"decart"` (the primary stream) included. Live sessions now
+  have a backup stream by default: when the primary stream fails to connect, `tryiton-live` 0.4+ switches the same
+  session to the backup (`"vidu"`). Send `["decart", "vidu"]` to also start sessions on the backup while the primary
+  stream is down, or `["decart"]` for the primary stream only. New `LiveProvider` type.
+- `LiveConnection` gains `vidu` (the RTC channel, backup stream only) and `backup` (`"vidu"` when the session can switch).
+  `token` is `null` on the backup stream.
 
 ## [2.2.0] - 2026-11-27
 
