@@ -147,6 +147,34 @@ do {
 Filters (all optional): `limit` (1–100, default 20), `cursor`, `status` (`"active"` | `"ended"`), `endReason`,
 `apiKeyId` and `refunded: true` (only refunded sessions).
 
+## Webhooks
+
+Set up an endpoint in the dashboard and we POST a signed `tryon.completed` or `tryon.failed` event when a job
+finishes, so you don't have to poll. `verifyWebhook` checks the signature and returns the event. Pass the **raw**
+body: parsed and re-serialized JSON doesn't verify.
+
+```ts
+import express from "express";
+import { verifyWebhook, TryItOnError } from "tryiton";
+
+const app = express();
+
+app.post("/webhooks/tryiton", express.raw({ type: "application/json" }), async (req, res) => {
+  try {
+    const event = await verifyWebhook(req.body, req.headers, process.env.TRYITON_WEBHOOK_SECRET!);
+    res.sendStatus(200);
+    if (event.type === "tryon.completed") console.log(event.data.jobId, event.data.output);
+  } catch (err) {
+    if (err instanceof TryItOnError) return res.sendStatus(400);
+    throw err;
+  }
+});
+```
+
+It throws a `TryItOnError` with `errorName` `"WebhookVerificationFailed"` when a header is missing, the timestamp is
+more than 5 minutes off (`toleranceSeconds` changes that), no signature matches or the body isn't JSON. It uses Web
+Crypto, so it also runs on edge runtimes, Deno and Bun. See the [webhooks guide](https://docs.tryiton.now/docs/guides/webhooks).
+
 ## Error handling
 
 All failures throw `TryItOnError`, which carries the HTTP status code and the API error name.

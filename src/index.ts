@@ -15,6 +15,8 @@ export { TryItOn };
 export { TryItOnError } from "./errors";
 export { HAIRCUTS } from "./constants";
 export { VERSION } from "./version";
+export { verifyWebhook, WEBHOOK_VERIFICATION_FAILED } from "./webhooks";
+export type { VerifyWebhookOptions, WebhookHeaders } from "./webhooks";
 export type {
   Category,
   Credits,
@@ -44,7 +46,9 @@ export type {
   TryOnFashionParams,
   TryOnHairstyleParams,
   TryOnTattooParams,
+  TryOnWebhookData,
   WaitOptions,
+  WebhookEvent,
 } from "./types";
 
 export default TryItOn;

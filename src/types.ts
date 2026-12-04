@@ -33,6 +33,21 @@ export interface StatusResponse {
   error?: string | JobError | null;
 }
 
+/** `data` of a `tryon.completed` or `tryon.failed` webhook event: the job's status, as `getStatus` returns it. */
+export interface TryOnWebhookData {
+  jobId: string;
+  status: "completed" | "failed";
+  /** CDN URLs of the result images when completed, otherwise empty. Expire after 72h. */
+  output: string[];
+  /** Why the job failed, as plain text, or null. */
+  error: string | null;
+}
+
+/** A webhook event, as `verifyWebhook` returns it. `id` is the same on every retry: skip ids you already handled. */
+export type WebhookEvent =
+  | { id: string; type: "tryon.completed" | "tryon.failed"; created_at: string; data: TryOnWebhookData }
+  | { id: string; type: "webhook.test"; created_at: string; data: { message: string } };
+
 export interface Credits {
   on_demand: number;
   subscription: number;
@@ -192,11 +207,11 @@ export interface LiveConnection {
   /** "decart", or "vidu" (the backup; only when you sent providers with "vidu"). */
   provider: string;
   model: string;
-  /** Decart's short-lived media token; null on Vidu. */
+  /** The primary stream's short-lived media token; null on the backup stream. */
   token: string | null;
-  /** Vidu only: the RTC channel the browser joins. */
+  /** Backup stream only: the RTC channel the browser joins. */
   vidu?: { rtc: { token: string; userId: string }; renderUid: string };
-  /** "vidu" when this Decart session may switch to the Vidu backup if Decart fails to connect; else null. */
+  /** "vidu" when this session may switch to the backup stream if the primary stream fails to connect; else null. */
   backup?: "vidu" | null;
 }
 
@@ -213,9 +228,9 @@ export interface StartLiveSessionParams {
   /** Lock the media token to your site, e.g. "https://shop.example.com". */
   allowedOrigin?: string;
   /**
-   * What the browser client can play, "decart" included. Left out, the session starts on Decart with the Vidu
-   * backup during connect. `["decart", "vidu"]` (tryiton-live 0.4+) may also start on Vidu while Decart is down.
-   * `["decart"]`: Decart only, no backup.
+   * What the browser client can play, "decart" (the primary stream) included. Left out, the session starts on the
+   * primary stream with the backup ("vidu") during connect. `["decart", "vidu"]` (tryiton-live 0.4+) may also start
+   * on the backup while the primary stream is down. `["decart"]`: primary stream only, no backup.
    */
   providers?: LiveProvider[];
 }
