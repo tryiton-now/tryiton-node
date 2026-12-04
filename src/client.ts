@@ -1,13 +1,15 @@
 import { DEFAULT_BASE_URL, DEFAULT_POLL_INTERVAL_MS, DEFAULT_TIMEOUT_MS, DEFAULT_WAIT_TIMEOUT_MS } from "./constants";
 import { TryItOnError } from "./errors";
-import { request, type HttpConfig, type HttpMethod } from "./http";
+import { queryString, request, type HttpConfig, type HttpMethod } from "./http";
 import { jobFailureError, sleep } from "./polling";
 import type {
   Credits,
   FetchLike,
+  ListLiveSessionsParams,
   LiveConfig,
   LiveGarment,
   LiveSession,
+  LiveSessionPage,
   LiveSessionStart,
   PrepareLiveGarmentParams,
   PrepareLiveOutfitParams,
@@ -152,6 +154,24 @@ export class TryItOn {
   async getLiveSession(sessionId: string): Promise<LiveSession> {
     const res = await this.request<{ session: LiveSession }>("GET", `/live/sessions/${encodeURIComponent(sessionId)}`);
     return res.session;
+  }
+
+  /**
+   * Your API live sessions, newest first, one page at a time. Pass the returned `nextCursor` as `cursor` for the
+   * next (older) page; it's `null` on the last one.
+   */
+  async listLiveSessions(params: ListLiveSessionsParams = {}): Promise<LiveSessionPage> {
+    const query = queryString({
+      limit: params.limit,
+      cursor: params.cursor,
+      status: params.status,
+      end_reason: params.endReason,
+      api_key_id: params.apiKeyId,
+      // `refunded=false` doesn't filter, so only `true` is sent.
+      refunded: params.refunded === true ? "true" : undefined,
+    });
+    const { ok: _ok, ...page } = await this.request<LiveSessionPage & { ok: boolean }>("GET", `/live/sessions${query}`);
+    return page;
   }
 
   /** End a live session from your server (e.g. the user left). Idempotent. */

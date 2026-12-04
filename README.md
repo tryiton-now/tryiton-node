@@ -86,7 +86,7 @@ const start = await client.startLiveSession({
   allowedOrigin: "https://shop.example.com",   // locks the media token to your site
 });
 
-await client.getLiveSession(start.session.id);   // { status, seconds, creditsCharged, ... }
+await client.getLiveSession(start.session.id);   // { status, seconds, creditsCharged, refunded, ... }
 await client.stopLiveSession(start.session.id);  // end it from your server
 await client.getLiveConfig();                    // { enabled, secondsPerCredit, maxSeconds, ... }
 ```
@@ -128,6 +128,24 @@ const next = await client.prepareLiveOutfit({ garmentIds: [jacket.id, trousers.i
 ```
 
 `prepareLiveOutfit` also takes `instructions` and `enhancePrompt`, as above.
+
+### Session history
+
+List your sessions, newest first, for usage reports or billing checks. Every session carries `creditsCharged`,
+`refunded` (the held credit was given back for a failed connect, or support refunded it), `creditsRefunded` (credits
+support refunded by hand) and `apiKeyId` (the key that started it).
+
+```ts
+let cursor: string | undefined;
+do {
+  const page = await client.listLiveSessions({ limit: 100, status: "ended", cursor });
+  for (const s of page.sessions) console.log(s.id, s.endReason, s.creditsCharged, s.refunded);
+  cursor = page.nextCursor ?? undefined;
+} while (cursor);
+```
+
+Filters (all optional): `limit` (1–100, default 20), `cursor`, `status` (`"active"` | `"ended"`), `endReason`,
+`apiKeyId` and `refunded: true` (only refunded sessions).
 
 ## Error handling
 
