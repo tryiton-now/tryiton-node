@@ -137,7 +137,8 @@ export class TryItOn {
 
   /**
    * Start a live session for one end user. Holds the first credit. Return the result to the browser unchanged;
-   * it streams with `connectLiveTryOn` from the `tryiton-live` package.
+   * it streams with `connectLiveTryOn` from the `tryiton-live` package. Send `providers` as tryiton-live's
+   * `LIVE_PROVIDERS`. The primary stream needs a `garmentId`; without one, `providers` must include "ikawn".
    */
   async startLiveSession(params: StartLiveSessionParams = {}): Promise<LiveSessionStart> {
     const body = {

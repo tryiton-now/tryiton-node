@@ -213,29 +213,44 @@ export interface LiveConnection {
   vidu?: { rtc: { token: string; userId: string }; renderUid: string };
   /** Backup stream only: the stream session the browser plays. Pass it to the browser as is. */
   ikawn?: { session: Record<string, unknown> };
-  /** "ikawn" when this session may switch to the backup stream if the primary stream fails to connect; else null. */
-  backup?: "ikawn" | null;
+  /**
+   * The stream this session can fail over to. "ikawn" (the backup stream) for a session on the primary stream. Null
+   * for a session that started on the backup stream: it can still fail over to the primary stream. "vidu" was the
+   * previous value.
+   */
+  backup?: "ikawn" | "vidu" | null;
 }
 
-/** Live media providers a browser client can play: "vidu" (the primary stream) and "ikawn" (the backup stream). */
-export type LiveProvider = "vidu" | "ikawn";
+/**
+ * Live media providers a browser client can play: "vidu" (the primary stream) and "ikawn" (the backup stream). Takes
+ * any string so older codes still compile. The server accepts them and ignores them.
+ */
+export type LiveProvider = "vidu" | "ikawn" | (string & {});
 
 export interface StartLiveSessionParams {
-  /** A prepared garment to start with. */
+  /**
+   * A prepared garment to start with. The primary stream needs one. Without it, only the backup stream can start the
+   * session, so send `providers` with "ikawn" in it.
+   */
   garmentId?: string;
   /** Cap this session, 10..maxSeconds. */
   maxSeconds?: number;
   /** Your id for the end user: one stream per end user, a restart ends their previous one. */
   endUserId?: string;
-  /** Lock the media token to your site, e.g. "https://shop.example.com". */
+  /**
+   * Your site, e.g. "https://shop.example.com". Still accepted and validated, but it has no effect now: stream
+   * credentials are scoped to the session.
+   */
   allowedOrigin?: string;
   /**
-   * What the browser client can play. Send `["vidu", "ikawn"]` with tryiton-live 0.5+ (its `LIVE_PROVIDERS`): the
+   * What the browser client can play. Send tryiton-live's `LIVE_PROVIDERS` (0.5+), i.e. `["vidu", "ikawn"]`: the
    * session starts on the primary stream, or on the backup while the primary is down, and can fail over to the other.
-   * Left out, the session starts on the primary stream. Codes the server doesn't serve any more are ignored, so an
-   * older list still works.
+   * Left out, the session starts on the primary stream only. A tryiton-live 0.5+ device can still move it to the
+   * backup stream if the primary fails to connect. Without a `garmentId`, the list must include "ikawn", or the start
+   * fails with 503 LiveTryonUnavailable. Codes the server no longer serves are ignored, so a list holding only a
+   * retired code works like leaving `providers` out.
    */
-  providers?: (LiveProvider | (string & {}))[];
+  providers?: LiveProvider[];
 }
 
 export type LiveSessionStatus = "active" | "ended";

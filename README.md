@@ -99,7 +99,7 @@ const garment = await client.prepareLiveGarment({ garmentImage: productImageUrl,
 const start = await client.startLiveSession({
   garmentId: garment.id,
   endUserId: shopper.id,                       // one stream per end user
-  allowedOrigin: "https://shop.example.com",   // locks the media token to your site
+  providers: ["vidu", "ikawn"],                // tryiton-live's LIVE_PROVIDERS (0.5+)
 });
 
 await client.getLiveSession(start.session.id);   // { status, seconds, creditsCharged, refunded, ... }
