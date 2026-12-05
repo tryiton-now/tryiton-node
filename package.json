@@ -1,6 +1,6 @@
 {
   "name": "tryiton",
-  "version": "2.5.2",
+  "version": "2.6.0",
   "description": "Official Node.js and TypeScript SDK for the TryItOn AI virtual try-on API: clothing, accessories, hairstyles, tattoos and live webcam try-on.",
   "keywords": [
     "tryiton",
