@@ -3,11 +3,22 @@
 All notable changes to `tryiton` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.6.0] - 2026-12-05
+
+Live try-on's new backup stream.
 
 ### Added
 
 - Eight new haircut values: ButterflyCut, FrenchBob, LowTaperFade, MiddlePart, ModernMullet, SlickBack, TexturedCrop and WolfCut (42 in all).
+- `LiveConnection.ikawn`: the backup stream's session, for the browser (pass it on as is).
+
+### Changed
+
+- Live try-on: the primary stream is now `"vidu"` and the backup stream is `"ikawn"`. With tryiton-live 0.5+, send
+  `startLiveSession({ providers })` as `["vidu", "ikawn"]`: a session can start on the backup while the primary stream is
+  down, and fails over to the other stream if one fails to connect. The server ignores codes it no longer serves, so an
+  older `providers` list still starts on the primary stream.
+- `LiveProvider` is now `"vidu" | "ikawn"`. `providers` still takes any string, so code that lists an older code compiles.
 
 ## [2.5.2] - 2026-12-04
 
@@ -45,10 +56,10 @@ All notable changes to `tryiton` are documented here. The format follows
 
 ### Added
 
-- `startLiveSession({ providers })`: what the browser client can play, `"decart"` (the primary stream) included. Live sessions now
+- `startLiveSession({ providers })`: what the browser client can play, the primary stream included. Live sessions now
   have a backup stream by default: when the primary stream fails to connect, `tryiton-live` 0.4+ switches the same
-  session to the backup (`"vidu"`). Send `["decart", "vidu"]` to also start sessions on the backup while the primary
-  stream is down, or `["decart"]` for the primary stream only. New `LiveProvider` type.
+  session to the backup (`"vidu"`). Send both streams to also start sessions on the backup while the primary
+  stream is down, or the primary stream alone for no backup. New `LiveProvider` type.
 - `LiveConnection` gains `vidu` (the RTC channel, backup stream only) and `backup` (`"vidu"` when the session can switch).
   `token` is `null` on the backup stream.
 

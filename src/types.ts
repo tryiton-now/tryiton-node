@@ -204,19 +204,21 @@ export interface LiveGarmentInput {
 
 /** Session-scoped media connection the browser streams with. */
 export interface LiveConnection {
-  /** "decart", or "vidu" (the backup; only when you sent providers with "vidu"). */
+  /** "vidu" (the primary stream) or "ikawn" (the backup stream). */
   provider: string;
   model: string;
-  /** The primary stream's short-lived media token; null on the backup stream. */
+  /** Always null now. Kept for clients written against 2.3. */
   token: string | null;
-  /** Backup stream only: the RTC channel the browser joins. */
+  /** Primary stream only: the RTC channel the browser joins. */
   vidu?: { rtc: { token: string; userId: string }; renderUid: string };
-  /** "vidu" when this session may switch to the backup stream if the primary stream fails to connect; else null. */
-  backup?: "vidu" | null;
+  /** Backup stream only: the stream session the browser plays. Pass it to the browser as is. */
+  ikawn?: { session: Record<string, unknown> };
+  /** "ikawn" when this session may switch to the backup stream if the primary stream fails to connect; else null. */
+  backup?: "ikawn" | null;
 }
 
-/** Live media providers a browser client can play. */
-export type LiveProvider = "decart" | "vidu";
+/** Live media providers a browser client can play: "vidu" (the primary stream) and "ikawn" (the backup stream). */
+export type LiveProvider = "vidu" | "ikawn";
 
 export interface StartLiveSessionParams {
   /** A prepared garment to start with. */
@@ -228,11 +230,12 @@ export interface StartLiveSessionParams {
   /** Lock the media token to your site, e.g. "https://shop.example.com". */
   allowedOrigin?: string;
   /**
-   * What the browser client can play, "decart" (the primary stream) included. Left out, the session starts on the
-   * primary stream with the backup ("vidu") during connect. `["decart", "vidu"]` (tryiton-live 0.4+) may also start
-   * on the backup while the primary stream is down. `["decart"]`: primary stream only, no backup.
+   * What the browser client can play. Send `["vidu", "ikawn"]` with tryiton-live 0.5+ (its `LIVE_PROVIDERS`): the
+   * session starts on the primary stream, or on the backup while the primary is down, and can fail over to the other.
+   * Left out, the session starts on the primary stream. Codes the server doesn't serve any more are ignored, so an
+   * older list still works.
    */
-  providers?: LiveProvider[];
+  providers?: (LiveProvider | (string & {}))[];
 }
 
 export type LiveSessionStatus = "active" | "ended";
