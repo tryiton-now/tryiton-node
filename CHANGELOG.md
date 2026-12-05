@@ -5,6 +5,10 @@ All notable changes to `tryiton` are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Eight new haircut values: ButterflyCut, FrenchBob, LowTaperFade, MiddlePart, ModernMullet, SlickBack, TexturedCrop and WolfCut (42 in all).
+
 ## [2.5.2] - 2026-12-04
 
 ### Changed
