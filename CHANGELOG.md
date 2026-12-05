@@ -14,11 +14,19 @@ Live try-on's new backup stream.
 
 ### Changed
 
-- Live try-on: the primary stream is now `"vidu"` and the backup stream is `"ikawn"`. With tryiton-live 0.5+, send
-  `startLiveSession({ providers })` as `["vidu", "ikawn"]`: a session can start on the backup while the primary stream is
-  down, and fails over to the other stream if one fails to connect. The server ignores codes it no longer serves, so an
-  older `providers` list still starts on the primary stream.
-- `LiveProvider` is now `"vidu" | "ikawn"`. `providers` still takes any string, so code that lists an older code compiles.
+- Live try-on has a new primary stream and a new backup stream. With tryiton-live 0.5+, send
+  `startLiveSession({ providers: ["vidu", "ikawn"] })` (its `LIVE_PROVIDERS`): a session can start on the backup while
+  the primary stream is down, and fails over to the other stream if one fails to connect.
+- The primary stream needs a garment at start. Without a `garmentId`, only the backup stream can start the session, so
+  `providers` must include `"ikawn"`. Otherwise the start fails with `503 LiveTryonUnavailable`.
+- The server ignores codes it no longer serves. A `providers` list holding only a retired code now works like leaving
+  `providers` out, so it no longer turns the backup off.
+- `connection.token` is always null. Browsers need tryiton-live 0.4 or later to play the primary stream, and 0.5 or
+  later for the backup stream and failover.
+- `allowedOrigin` is still accepted and validated, but it no longer has an effect: stream credentials are scoped to the
+  session.
+- `LiveProvider` is now `"vidu" | "ikawn" | (string & {})`: older codes still compile, and the server ignores them.
+  `LiveConnection.backup` is `"ikawn"` for a session on the primary stream, and null for one that started on the backup.
 
 ## [2.5.2] - 2026-12-04
 
@@ -136,7 +144,8 @@ Live try-on's new backup stream.
 
 First release: clothes, hairstyle and tattoo try-on, `getStatus`, `waitForResult`, `getCredits` and `TryItOnError`.
 
-[Unreleased]: https://github.com/tryiton-now/tryiton-node/compare/v2.5.2...HEAD
+[Unreleased]: https://github.com/tryiton-now/tryiton-node/compare/v2.6.0...HEAD
+[2.6.0]: https://github.com/tryiton-now/tryiton-node/compare/v2.5.2...v2.6.0
 [2.5.2]: https://github.com/tryiton-now/tryiton-node/compare/v2.5.1...v2.5.2
 [2.5.1]: https://github.com/tryiton-now/tryiton-node/compare/v2.5.0...v2.5.1
 [2.5.0]: https://github.com/tryiton-now/tryiton-node/compare/v2.4.0...v2.5.0
