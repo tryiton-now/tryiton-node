@@ -8,6 +8,7 @@ import { fakeFetch, type FakeReply, type RecordedRequest } from "./helpers";
 interface ExpectedError {
   status: number | null;
   errorName: string | null;
+  errorCode?: string | null;
   message?: string;
   messageAnyOf?: string[];
 }
@@ -82,6 +83,7 @@ async function expectTryItOnError(promise: Promise<unknown>, expected: ExpectedE
   const e = err as TryItOnError;
   expect(e.status).toBe(expected.status);
   expect(e.errorName).toBe(expected.errorName);
+  if (expected.errorCode !== undefined) expect(e.code).toBe(expected.errorCode);
   if (expected.message !== undefined) expect(e.message).toBe(expected.message);
   if (expected.messageAnyOf) expect(expected.messageAnyOf).toContain(e.message);
 }

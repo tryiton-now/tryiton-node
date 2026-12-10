@@ -117,3 +117,28 @@ describe("waitForResult", () => {
     expect(err.errorName).toBe("Aborted");
   });
 });
+
+describe("error.code", () => {
+  const envelope = (error: Record<string, unknown>) => ({ status: 429, body: { ok: false, error } });
+
+  it("is the envelope's code when the API sends one", async () => {
+    const fake = fakeFetch([envelope({ name: "OutOfCredits", message: "Not enough credits.", code: "OUT_OF_CREDITS" })]);
+    const err = await caught(new TryItOn({ apiKey: "k", fetch: fake.fetch }).getCredits());
+    expect(err.code).toBe("OUT_OF_CREDITS");
+    expect(err.errorName).toBe("OutOfCredits");
+  });
+
+  it("is null when the envelope has none, or the code isn't a string", async () => {
+    for (const extra of [{}, { code: 42 }]) {
+      const fake = fakeFetch([envelope({ name: "RateLimitExceeded", message: "Slow down.", ...extra })]);
+      const err = await caught(new TryItOn({ apiKey: "k", fetch: fake.fetch }).getCredits());
+      expect(err.code).toBeNull();
+    }
+  });
+
+  it("is null on errors the SDK raises itself, and a constructor without it still works", () => {
+    expect(new TryItOnError("boom").code).toBeNull();
+    expect(new TryItOnError("boom", { status: 500, errorName: "X" }).code).toBeNull();
+    expect(new TryItOnError("boom", { code: "TRYON_FAILED" }).code).toBe("TRYON_FAILED");
+  });
+});
