@@ -193,7 +193,8 @@ Crypto, so it also runs on edge runtimes, Deno and Bun. See the [webhooks guide]
 
 ## Error handling
 
-All failures throw `TryItOnError`, which carries the HTTP status code and the API error name.
+All failures throw `TryItOnError`, which carries the HTTP status code, the API error name and, when the API sends
+one, a stable error `code`.
 
 ```ts
 import { TryItOn, TryItOnError } from "tryiton";
@@ -203,9 +204,14 @@ try {
 } catch (err) {
   if (err instanceof TryItOnError) {
     console.error(err.status, err.errorName, err.message); // e.g. 429, "OutOfCredits"
+    if (err.code === "OUT_OF_CREDITS") {
+      // `code` is optional (null when absent) and the same in every language.
+    }
   }
 }
 ```
+
+Branch on `errorName` or `code`, not on `message`: the message is for people and may be translated.
 
 ## Notes
 

@@ -66,6 +66,7 @@ export function apiError(status: number, data: any): TryItOnError {
   return new TryItOnError(envelope?.message ?? data?.message ?? `HTTP ${status}`, {
     status,
     errorName: envelope?.name ?? (typeof data?.error === "string" ? data.error : null),
+    code: typeof envelope?.code === "string" ? envelope.code : null,
   });
 }
 
