@@ -162,7 +162,7 @@ const start = await client.startLiveSession({
   providers: ["vidu", "ikawn"],
 });
 
-// In the browser (tryiton-live 0.7+): await live.setPrompt("Dye the hair pastel pink.");
+// In the browser (tryiton-live 0.6+): await live.setPrompt("Dye the hair pastel pink.");
 ```
 
 Every prompt is checked first: one that isn't allowed fails with `422 PromptBlocked` and holds nothing. Edit
