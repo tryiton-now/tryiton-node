@@ -244,35 +244,39 @@ export interface LiveGarmentInput {
   referenceImage: string;
 }
 
-/** Session-scoped media connection the browser streams with. */
+/** Session-scoped media connection the browser streams with. Return it to the browser unchanged. */
 export interface LiveConnection {
-  /** "vidu" (the primary stream) or "ikawn" (the backup stream). */
+  /** "primary" or "backup": the stream this session uses. */
   provider: string;
+  /** The stream's id. Informational. */
   model: string;
   /** Always null now. Kept for clients written against 2.3. */
   token: string | null;
-  /** Primary stream only: the RTC channel the browser joins. */
-  vidu?: { rtc: { token: string; userId: string }; renderUid: string };
-  /** Backup stream only: the stream session the browser plays. Pass it to the browser as is. */
-  ikawn?: { session: Record<string, unknown> };
+  /** What the browser joins. Opaque: pass it on as is. Present when `providers` held "primary" or "backup". */
+  stream?: Record<string, unknown>;
   /**
-   * The stream this session can fail over to. "ikawn" (the backup stream) for a session on the primary stream. Null
-   * for a session that started on the backup stream: it can still fail over to the primary stream. "vidu" was the
-   * previous value.
+   * "backup" when a session on the primary stream may switch to the backup stream if the primary fails to connect,
+   * else null. Only in the start response, and only when `providers` held "primary" or "backup".
    */
+  failover?: "backup" | null;
+  /** @deprecated Answered to integrations that send no `providers` or older codes. Use `stream`. */
+  vidu?: { rtc: { token: string; userId: string }; renderUid: string };
+  /** @deprecated Answered to integrations that send no `providers` or older codes. Use `stream`. */
+  ikawn?: { session: Record<string, unknown> };
+  /** @deprecated Answered to integrations that send no `providers` or older codes. Use `failover`. */
   backup?: "ikawn" | "vidu" | null;
 }
 
 /**
- * Live media providers a browser client can play: "vidu" (the primary stream) and "ikawn" (the backup stream). Takes
- * any string so older codes still compile. The server accepts them and ignores them.
+ * Live streams a browser client can play: "primary" and "backup". Takes any string so older codes still compile. The
+ * server accepts them (older SDKs send other codes) and ignores the ones it no longer serves.
  */
-export type LiveProvider = "vidu" | "ikawn" | (string & {});
+export type LiveProvider = "primary" | "backup" | (string & {});
 
 export interface StartLiveSessionParams {
   /**
    * A prepared garment to start with. The primary stream needs one. Without it, only the backup stream can start the
-   * session, so send `providers` with "ikawn" in it. Not with `prompt`.
+   * session, so send `providers` with "backup" in it. Not with `prompt`.
    */
   garmentId?: string;
   /**
@@ -292,10 +296,10 @@ export interface StartLiveSessionParams {
    */
   allowedOrigin?: string;
   /**
-   * What the browser client can play. Send tryiton-live's `LIVE_PROVIDERS` (0.5+), i.e. `["vidu", "ikawn"]`: the
+   * What the browser client can play. Send tryiton-live's `LIVE_PROVIDERS` (0.7+), i.e. `["primary", "backup"]`: the
    * session starts on the primary stream, or on the backup while the primary is down, and can fail over to the other.
    * Left out, the session starts on the primary stream only. A tryiton-live 0.5+ device can still move it to the
-   * backup stream if the primary fails to connect. Without a `garmentId`, the list must include "ikawn", or the start
+   * backup stream if the primary fails to connect. Without a `garmentId`, the list must include "backup", or the start
    * fails with 503 LiveTryonUnavailable. Codes the server no longer serves are ignored, so a list holding only a
    * retired code works like leaving `providers` out.
    */
