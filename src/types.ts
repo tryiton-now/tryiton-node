@@ -151,6 +151,48 @@ export interface LiveConfig {
   minCredits: number;
   /** Parallel sessions per account. */
   maxConcurrentSessions: number;
+  /** Realtime editing (startLiveSession with a `prompt`): its own switch, price and limits. */
+  realtimeEditing?: LiveEditConfig;
+}
+
+/** Realtime editing availability, pricing and limits, as in `LiveConfig.realtimeEditing`. */
+export interface LiveEditConfig {
+  enabled: boolean;
+  /** Seconds of streaming one credit buys in an edit session. */
+  secondsPerCredit: number;
+  maxSeconds: number;
+  /** Credits needed to start an edit session. */
+  minCredits: number;
+  maxConcurrentSessions: number;
+  /** Longest prompt, in characters. */
+  maxPromptLength: number;
+  /** Most reference images per prompt. */
+  maxImages: number;
+  /** Shortest gap between two prompts of one session, in seconds. */
+  minSecondsBetweenPrompts: number;
+}
+
+export interface UploadLiveReferenceParams {
+  /** URL or base64 data URL of the image: a cap, a pair of sunglasses, a background. Images that show nudity are refused. */
+  image: string;
+}
+
+/** A reference image for realtime editing prompts. Name it in a prompt as `<Image1>` or `<Image2>` and pass its `id` in `images`. */
+export interface LiveReference {
+  id: string;
+  width: number | null;
+  height: number | null;
+  createdAt: string;
+}
+
+/**
+ * What applies a realtime edit. `appliedBy: "server"` (primary stream): the stream already changed, the device does
+ * nothing. `appliedBy: "device"`: the browser hands `prompt` and `referenceImage` to its stream (`tryiton-live` does).
+ */
+export interface LiveEditInput {
+  prompt: string;
+  referenceImage: string | null;
+  appliedBy: "server" | "device";
 }
 
 export interface PrepareLiveGarmentParams {
@@ -230,9 +272,16 @@ export type LiveProvider = "vidu" | "ikawn" | (string & {});
 export interface StartLiveSessionParams {
   /**
    * A prepared garment to start with. The primary stream needs one. Without it, only the backup stream can start the
-   * session, so send `providers` with "ikawn" in it.
+   * session, so send `providers` with "ikawn" in it. Not with `prompt`.
    */
   garmentId?: string;
+  /**
+   * Realtime editing instead of a garment: what the stream should change, e.g. "turn the background into a neon city
+   * street". Checked first: a prompt that isn't allowed fails with 422 PromptBlocked and holds nothing.
+   */
+  prompt?: string;
+  /** Up to 2 reference ids from uploadLiveReference, named in `prompt` as `<Image1>` and `<Image2>`. Only with `prompt`. */
+  images?: string[];
   /** Cap this session, 10..maxSeconds. */
   maxSeconds?: number;
   /** Your id for the end user: one stream per end user, a restart ends their previous one. */
@@ -288,6 +337,10 @@ export interface LiveSession {
   refunded: boolean;
   /** Credits support refunded by hand; 0 otherwise. */
   creditsRefunded: number;
+  /** "garment" (live try-on) or "edit" (realtime editing). Absent on sessions from before realtime editing. */
+  kind?: "garment" | "edit";
+  /** Prompts sent to a realtime editing session after its start. */
+  promptCount?: number;
   createdAt: string;
   endedAt: string | null;
 }
@@ -326,6 +379,8 @@ export interface LiveSessionStart {
   secondsLeft: number;
   /** The first garment, including its stream input, when garmentId was given. */
   garment: (LiveGarment & { input: LiveGarmentInput }) | null;
+  /** A realtime editing session's first prompt, as the device applies it. */
+  edit?: LiveEditInput;
 }
 
 export interface WaitOptions {

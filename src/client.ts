@@ -8,6 +8,7 @@ import type {
   ListLiveSessionsParams,
   LiveConfig,
   LiveGarment,
+  LiveReference,
   LiveSession,
   LiveSessionPage,
   LiveSessionStart,
@@ -19,6 +20,7 @@ import type {
   TryOnFashionParams,
   TryOnHairstyleParams,
   TryOnTattooParams,
+  UploadLiveReferenceParams,
   WaitOptions,
 } from "./types";
 
@@ -136,13 +138,25 @@ export class TryItOn {
   }
 
   /**
+   * Upload a reference image for realtime editing prompts. Free. The same image again returns the same reference;
+   * one unused for 30 days is deleted.
+   */
+  async uploadLiveReference(params: UploadLiveReferenceParams): Promise<LiveReference> {
+    const res = await this.request<{ reference: LiveReference }>("POST", "/live/references", { image: params.image });
+    return res.reference;
+  }
+
+  /**
    * Start a live session for one end user. Holds the first credit. Return the result to the browser unchanged;
    * it streams with `connectLiveTryOn` from the `tryiton-live` package. Send `providers` as tryiton-live's
    * `LIVE_PROVIDERS`. The primary stream needs a `garmentId`; without one, `providers` must include "ikawn".
+   * Realtime editing: send `prompt` (and `images`) instead of `garmentId`.
    */
   async startLiveSession(params: StartLiveSessionParams = {}): Promise<LiveSessionStart> {
     const body = {
       garment_id: params.garmentId,
+      prompt: params.prompt,
+      images: params.images,
       max_seconds: params.maxSeconds,
       end_user_id: params.endUserId,
       allowed_origin: params.allowedOrigin,
