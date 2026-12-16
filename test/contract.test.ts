@@ -54,6 +54,7 @@ const calls: Record<string, (client: TryItOn, p: any) => Promise<unknown>> = {
   prepareLiveGarment: (c, p) => c.prepareLiveGarment(p),
   prepareLiveOutfit: (c, p) => c.prepareLiveOutfit(p),
   startLiveSession: (c, p) => c.startLiveSession(p),
+  uploadLiveReference: (c, p) => c.uploadLiveReference(p),
   getLiveSession: (c, p) => c.getLiveSession(p.sessionId),
   listLiveSessions: (c, p) => c.listLiveSessions(p),
   stopLiveSession: (c, p) => c.stopLiveSession(p.sessionId),

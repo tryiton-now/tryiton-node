@@ -5,6 +5,18 @@ All notable changes to `tryiton` are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-16
+
+Realtime editing (Aurele): a live camera stream steered by a text prompt.
+
+### Added
+
+- `startLiveSession({ prompt, images })`: start a realtime editing session instead of a try-on session. The start
+  response carries `edit`, the first prompt as the device applies it.
+- `uploadLiveReference({ image })`: upload a reference image for prompts (`<Image1>`, `<Image2>`).
+- `LiveConfig.realtimeEditing`: the switch, price and limits of edit sessions.
+- `LiveSession.kind` (`"garment"` | `"edit"`) and `LiveSession.promptCount`.
+
 ## [2.7.0] - 2026-12-12
 
 ### Added
