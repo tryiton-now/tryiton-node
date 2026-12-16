@@ -3,7 +3,17 @@
 All notable changes to `tryiton` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.9.0] - 2026-12-16
+
+### Added
+
+- Live `providers` now take `"primary"` and `"backup"`. With them, `LiveConnection` answers `stream` (what the browser
+  joins) and `failover` instead of the older stream keys. Send tryiton-live's `LIVE_PROVIDERS` (0.7+).
+
+### Deprecated
+
+- `LiveConnection.vidu`, `.ikawn` and `.backup`, and the older `providers` codes. They still work: an integration that
+  sends no `providers` or the older codes gets the response it was built for.
 
 ## [2.8.0] - 2026-12-16
 

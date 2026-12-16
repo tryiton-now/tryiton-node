@@ -99,7 +99,7 @@ const garment = await client.prepareLiveGarment({ garmentImage: productImageUrl,
 const start = await client.startLiveSession({
   garmentId: garment.id,
   endUserId: shopper.id,                       // one stream per end user
-  providers: ["vidu", "ikawn"],                // tryiton-live's LIVE_PROVIDERS (0.5+)
+  providers: ["primary", "backup"],                // tryiton-live's LIVE_PROVIDERS (0.7+)
 });
 
 await client.getLiveSession(start.session.id);   // { status, seconds, creditsCharged, refunded, ... }
@@ -159,7 +159,7 @@ const start = await client.startLiveSession({
   prompt: "Put the cap from <Image1> on the person and turn the background into a beach at sunset.",
   images: [cap.id],
   endUserId: shopper.id,
-  providers: ["vidu", "ikawn"],
+  providers: ["primary", "backup"],
 });
 
 // In the browser (tryiton-live 0.6+): await live.setPrompt("Dye the hair pastel pink.");
